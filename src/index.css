@@ -1,0 +1,22 @@
+/* Global styling */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #ffffff;
+  color: #212529;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}

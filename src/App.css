@@ -1,0 +1,101 @@
+/* Navigation */
+
+.navbar-brand {
+  font-weight: 700;
+}
+
+.navbar .nav-link {
+  transition: color 0.2s ease;
+}
+
+.navbar .nav-link:hover {
+  color: #ffffff;
+}
+
+/* Section headings */
+
+section h2 {
+  letter-spacing: -0.5px;
+}
+
+/* Hero section */
+
+#home {
+  min-height: 65vh;
+  display: flex;
+  align-items: center;
+}
+
+/* Cards */
+
+.card {
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Buttons */
+
+.btn {
+  border-radius: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Lists */
+
+section li {
+  margin-bottom: 8px;
+}
+
+/* Footer */
+
+footer a {
+  transition: opacity 0.2s ease;
+}
+
+footer a:hover {
+  opacity: 0.7;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 767px) {
+  #home {
+    min-height: auto;
+  }
+
+  #home h1 {
+    font-size: 2.5rem;
+  }
+
+  #home h2 {
+    font-size: 1.1rem;
+  }
+
+  section h2 {
+    font-size: 1.75rem;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .card,
+  .btn,
+  .navbar .nav-link,
+  footer a {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}
