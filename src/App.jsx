@@ -7,11 +7,13 @@ import Projects from './components/Projects'
 import Skills from './components/Skills'
 import Contact from './components/Contact'
 
+import { ThemeProvider } from './context/ThemeContext'
+
 import './App.css'
 
 function App() {
   return (
-    <>
+    <ThemeProvider>
       <Navigation />
 
       <main>
@@ -23,7 +25,7 @@ function App() {
         <Skills />
         <Contact />
       </main>
-    </>
+    </ThemeProvider>
   )
 }
 

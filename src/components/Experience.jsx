@@ -1,147 +1,252 @@
-import { Container, Row, Col, Card, Badge } from 'react-bootstrap'
+
+import { useEffect, useRef, useState } from 'react'
+import { Container } from 'react-bootstrap'
+import SectionNavigator from './SectionNavigator'
+
+const experiences = [
+  {
+    number: '01',
+    category: 'RESEARCH',
+    position: 'Research Assistant',
+    organization: 'Canvas2Req – LLM-Assisted Requirements Elicitation',
+    location: 'Penn State Great Valley, Malvern, PA',
+    date: 'Oct 2026 – Dec 2026',
+    responsibilities: [
+      'Co-developed a canvas-based approach to generate software requirements using Large Language Models (LLMs) and Agent Skills.',
+      'Designed a validation framework assessing requirement quality, source support, reference coverage, and acceptance.',
+      'Developed an Excel evaluation prototype to support independent scoring, team review, and automated metrics.',
+      'Contributed to research paper development, experimental design, and presentation of the Canvas2Req research poster.'
+    ],
+    skills: [
+      'LLMs',
+      'Agent Skills',
+      'Requirements Engineering',
+      'Research',
+      'Microsoft Excel'
+    ]
+  },
+  {
+    number: '02',
+    category: 'RESEARCH',
+    position: 'Part-Time Research Assistant',
+    organization: 'Sustainable Communities Lab',
+    location: 'Penn State University, PA',
+    date: 'May 2026 – Jun 2026',
+    responsibilities: [
+      'Conducted interdisciplinary research supporting projects in nuclear energy, rural economic development, substance-use recovery, and bankruptcy data analysis.',
+      'Researched Pennsylvania state and local nuclear-energy policies and evaluated how findings on reactor proximity, residential property values, and community economic impacts could inform future policy decisions.',
+      'Supported a rural Pennsylvania grant proposal by reviewing peer-reviewed literature on naloxone and long-term addiction recovery, drafting evidence-based content, and reformatting and condensing proposal materials to meet submission requirements.',
+      'Reviewed and executed Jupyter notebooks and codebooks for a bankruptcy research project, examining data-processing workflows, gender-classification functions, and preparation steps for empirical analysis.',
+      'Assessed CSV and Parquet datasets, generated and validated summary statistics, documented data quality and remaining gaps, and contributed to grant reporting on work completed and next steps.'
+    ],
+    skills: [
+      'Python',
+      'Jupyter Notebook',
+      'Data Analysis',
+      'Policy Research',
+      'Literature Review'
+    ]
+  }
+]
 
 function Experience() {
+  const sectionRef = useRef(null)
+  const [isVisible, setIsVisible] = useState(false)
+
+  // Reveal the section when it enters the viewport
+  useEffect(() => {
+    const section = sectionRef.current
+
+    if (!section) return
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      setIsVisible(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true)
+          observer.unobserve(section)
+        }
+      },
+      {
+        threshold: 0.1
+      }
+    )
+
+    observer.observe(section)
+
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section id="experience" className="py-5">
-      <Container className="py-4">
+    <section
+      id="experience"
+      ref={sectionRef}
+      className={`experience-section ${
+        isVisible ? 'experience-visible' : ''
+      }`}
+    >
 
-        <h2 className="fw-bold mb-4">Experience</h2>
+      {/* Decorative background */}
 
-        <Row className="g-4">
+      <div
+        className="experience-background"
+        aria-hidden="true"
+      ></div>
 
-          {/* Canvas2Req Research */}
-          <Col xs={12}>
-            <Card className="shadow-sm">
-              <Card.Body className="p-4">
+      <Container className="experience-container">
 
-                <div className="d-flex flex-wrap justify-content-between align-items-center mb-2">
-                  <h4 className="fw-bold mb-0">
-                    Research Assistant
-                  </h4>
+        {/* Section heading */}
 
-                  <Badge bg="dark">
-                    Oct 2026 – Dec 2026
-                  </Badge>
+        <div className="experience-heading">
+
+          <div className="experience-section-label">
+            <span className="experience-label-line"></span>
+            04 / EXPERIENCE
+          </div>
+
+          <h2 className="experience-title">
+            Experience
+            <span className="experience-title-dot">.</span>
+          </h2>
+
+        </div>
+
+        {/* Professional timeline */}
+
+        <div className="experience-timeline">
+
+          {experiences.map((item, index) => (
+
+            <div
+              key={item.number}
+              className="experience-timeline-item"
+              style={{
+                '--card-delay': `${0.15 + index * 0.2}s`
+              }}
+            >
+
+              {/* Timeline marker */}
+
+              <div
+                className="experience-timeline-marker"
+                aria-hidden="true"
+              >
+
+                <i className="bi bi-briefcase"></i>
+
+              </div>
+
+              {/* Experience card */}
+
+              <article className="experience-card">
+
+                {/* Card metadata */}
+
+                <div className="experience-card-header">
+
+                  <span className="experience-card-number">
+                    {item.number} / {item.category}
+                  </span>
+
+                  <span className="experience-date">
+
+                    <i
+                      className="bi bi-calendar"
+                      aria-hidden="true"
+                    ></i>
+
+                    {item.date}
+
+                  </span>
+
                 </div>
 
-                <h5>
-                  Canvas2Req – LLM-Assisted Requirements Elicitation
-                </h5>
+                {/* Position information */}
 
-                <p className="text-secondary">
-                  <i className="bi bi-geo-alt me-2"></i>
-                  Penn State Great Valley, Malvern, PA
-                </p>
+                <h3 className="experience-position">
+                  {item.position}
+                </h3>
 
-                <ul>
-                  <li>
-                    Co-developed a canvas-based approach to generate
-                    software requirements using Large Language Models
-                    (LLMs) and Agent Skills.
-                  </li>
+                <h4 className="experience-organization">
+                  {item.organization}
+                </h4>
 
-                  <li>
-                    Designed a validation framework assessing requirement
-                    quality, source support, reference coverage, and
-                    acceptance.
-                  </li>
+                <div className="experience-location">
 
-                  <li>
-                    Developed an Excel evaluation prototype to support
-                    independent scoring, team review, and automated metrics.
-                  </li>
+                  <i
+                    className="bi bi-geo-alt"
+                    aria-hidden="true"
+                  ></i>
 
-                  <li>
-                    Contributed to research paper development, experimental
-                    design, and presentation of the Canvas2Req research poster.
-                  </li>
+                  <span>{item.location}</span>
+
+                </div>
+
+                <div className="experience-divider"></div>
+
+                {/* Responsibilities */}
+
+                <ul className="experience-responsibilities">
+
+                  {item.responsibilities.map((responsibility) => (
+
+                    <li key={responsibility}>
+
+                      <i
+                        className="bi bi-chevron-right"
+                        aria-hidden="true"
+                      ></i>
+
+                      <span>{responsibility}</span>
+
+                    </li>
+
+                  ))}
+
                 </ul>
 
-                <div className="d-flex flex-wrap gap-2">
-                  <Badge bg="secondary">LLMs</Badge>
-                  <Badge bg="secondary">Agent Skills</Badge>
-                  <Badge bg="secondary">Requirements Engineering</Badge>
-                  <Badge bg="secondary">Research</Badge>
-                  <Badge bg="secondary">Microsoft Excel</Badge>
+                {/* Skills and technologies */}
+
+                <div className="experience-skills">
+
+                  {item.skills.map((skill) => (
+
+                    <span
+                      key={skill}
+                      className="experience-skill-tag"
+                    >
+                      {skill}
+                    </span>
+
+                  ))}
+
                 </div>
 
-              </Card.Body>
-            </Card>
-          </Col>
+              </article>
 
-          {/* Sustainable Communities Lab */}
-          <Col xs={12}>
-            <Card className="shadow-sm">
-              <Card.Body className="p-4">
+            </div>
 
-                <div className="d-flex flex-wrap justify-content-between align-items-center mb-2">
-                  <h4 className="fw-bold mb-0">
-                    Part-Time Research Assistant
-                  </h4>
+          ))}
 
-                  <Badge bg="dark">
-                    May 2026 – Jun 2026
-                  </Badge>
-                </div>
+        </div>
 
-                <h5>Sustainable Communities Lab</h5>
+        {/* Navigate to Projects section */}
 
-                <p className="text-secondary">
-                  <i className="bi bi-geo-alt me-2"></i>
-                  Penn State University, PA
-                </p>
+        <SectionNavigator
+          target="#projects"
+          label="NEXT / PROJECTS"
+        />
 
-                <ul>
-                  <li>
-                    Conducted interdisciplinary research supporting projects
-                    in nuclear energy, rural economic development,
-                    substance-use recovery, and bankruptcy data analysis.
-                  </li>
-
-                  <li>
-                    Researched Pennsylvania state and local nuclear-energy
-                    policies and evaluated how findings on reactor proximity,
-                    residential property values, and community economic
-                    impacts could inform future policy decisions.
-                  </li>
-
-                  <li>
-                    Supported a rural Pennsylvania grant proposal by reviewing
-                    peer-reviewed literature on naloxone and long-term
-                    addiction recovery, drafting evidence-based content,
-                    and reformatting and condensing proposal materials to
-                    meet submission requirements.
-                  </li>
-
-                  <li>
-                    Reviewed and executed Jupyter notebooks and codebooks
-                    for a bankruptcy research project, examining
-                    data-processing workflows, gender-classification
-                    functions, and preparation steps for empirical analysis.
-                  </li>
-
-                  <li>
-                    Assessed CSV and Parquet datasets, generated and validated
-                    summary statistics, documented data quality and remaining
-                    gaps, and contributed to grant reporting on work completed
-                    and next steps.
-                  </li>
-                </ul>
-
-                <div className="d-flex flex-wrap gap-2">
-                  <Badge bg="secondary">Python</Badge>
-                  <Badge bg="secondary">Jupyter Notebook</Badge>
-                  <Badge bg="secondary">Data Analysis</Badge>
-                  <Badge bg="secondary">Policy Research</Badge>
-                  <Badge bg="secondary">Literature Review</Badge>
-                </div>
-
-              </Card.Body>
-            </Card>
-          </Col>
-
-        </Row>
       </Container>
+
     </section>
   )
 }

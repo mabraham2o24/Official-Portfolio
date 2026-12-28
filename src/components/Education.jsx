@@ -1,112 +1,269 @@
-import { Container, Row, Col, Card, Badge } from 'react-bootstrap'
+
+import { useEffect, useRef, useState } from 'react'
+import { Container, Row, Col } from 'react-bootstrap'
+import SectionNavigator from './SectionNavigator'
+
+const education = [
+  {
+    number: '01',
+    level: 'GRADUATE',
+    degree: 'Master of Software Engineering',
+    university: 'The Pennsylvania State University',
+    location: 'Malvern, PA',
+    date: 'December 2026',
+    gpa: '3.78',
+    honors: [],
+    coursework: [
+      'Project Management',
+      'Requirements Engineering',
+      'Quantitative Methods',
+      'Software Architecture',
+      'Software Testing',
+      'Software Design',
+      'Deep Learning'
+    ]
+  },
+  {
+    number: '02',
+    level: 'UNDERGRADUATE',
+    degree: 'Bachelor of Science in Computer Science',
+    university: 'The Pennsylvania State University',
+    location: 'Abington, PA',
+    date: 'May 2024',
+    gpa: '3.6',
+    honors: [
+      'Academic Achievement Award Scholarship',
+      "Dean's List"
+    ],
+    coursework: [
+      'Software Engineering',
+      'Artificial Intelligence',
+      'Machine Learning',
+      'Database Design',
+      'Advanced Programming',
+      'Object-Oriented Programming'
+    ]
+  }
+]
 
 function Education() {
-  return (
-    <section id="education" className="bg-light py-5">
-      <Container className="py-4">
+  const sectionRef = useRef(null)
+  const [isVisible, setIsVisible] = useState(false)
 
-        <h2 className="fw-bold mb-4">Education</h2>
+  // Reveal the section when it enters the viewport
+  useEffect(() => {
+    const section = sectionRef.current
+
+    if (!section) return
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      setIsVisible(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true)
+          observer.unobserve(section)
+        }
+      },
+      {
+        threshold: 0.1
+      }
+    )
+
+    observer.observe(section)
+
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <section
+      id="education"
+      ref={sectionRef}
+      className={`education-section ${
+        isVisible ? 'education-visible' : ''
+      }`}
+    >
+
+      {/* Decorative background */}
+
+      <div
+        className="education-background"
+        aria-hidden="true"
+      ></div>
+
+      <Container className="education-container">
+
+        {/* Section heading */}
+
+        <div className="education-heading">
+
+          <div className="education-section-label">
+            <span className="education-label-line"></span>
+            03 / EDUCATION
+          </div>
+
+          <h2 className="education-title">
+            Education
+            <span className="education-title-dot">.</span>
+          </h2>
+
+        </div>
+
+        {/* Education cards */}
 
         <Row className="g-4">
 
-          {/* Master's Degree */}
-          <Col md={6}>
-            <Card className="h-100 shadow-sm">
-              <Card.Body className="p-4">
+          {education.map((item, index) => (
 
-                <i className="bi bi-mortarboard fs-1"></i>
+            <Col md={6} key={item.number}>
 
-                <Card.Title className="fw-bold mt-3">
-                  Master of Software Engineering
-                </Card.Title>
+              <article
+                className="education-card"
+                style={{
+                  '--card-delay': `${0.15 + index * 0.2}s`
+                }}
+              >
 
-                <Card.Subtitle className="text-secondary mb-3">
-                  The Pennsylvania State University
-                </Card.Subtitle>
+                {/* Card header */}
 
-                <p className="mb-2">
-                  <i className="bi bi-geo-alt me-2"></i>
-                  Malvern, PA
+                <div className="education-card-header">
+
+                  <div className="education-card-icon">
+                    <i
+                      className="bi bi-mortarboard"
+                      aria-hidden="true"
+                    ></i>
+                  </div>
+
+                  <div className="education-card-label">
+
+                    <span className="education-card-number">
+                      {item.number} /
+                    </span>
+
+                    <span className="education-card-level">
+                      {item.level}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                {/* Degree information */}
+
+                <h3 className="education-degree">
+                  {item.degree}
+                </h3>
+
+                <p className="education-university">
+                  {item.university}
                 </p>
 
-                <p className="mb-2">
-                  <i className="bi bi-calendar me-2"></i>
-                  December 2026
-                </p>
+                <div className="education-details">
 
-                <Badge bg="dark" className="mb-3">
-                  GPA: 3.78
-                </Badge>
+                  <div className="education-detail">
+                    <i
+                      className="bi bi-geo-alt"
+                      aria-hidden="true"
+                    ></i>
+                    <span>{item.location}</span>
+                  </div>
 
-                <h6 className="fw-bold">Relevant Coursework</h6>
+                  <div className="education-detail">
+                    <i
+                      className="bi bi-calendar"
+                      aria-hidden="true"
+                    ></i>
+                    <span>{item.date}</span>
+                  </div>
 
-                <ul className="mb-0">
-                  <li>Project Management</li>
-                  <li>Requirements Engineering</li>
-                  <li>Quantitative Methods</li>
-                  <li>Software Architecture</li>
-                  <li>Software Testing</li>
-                  <li>Software Design</li>
-                  <li>Deep Learning</li>
-                </ul>
+                </div>
 
-              </Card.Body>
-            </Card>
-          </Col>
+                <span className="education-gpa">
+                  GPA: {item.gpa}
+                </span>
 
-          {/* Bachelor's Degree */}
-          <Col md={6}>
-            <Card className="h-100 shadow-sm">
-              <Card.Body className="p-4">
+                <div className="education-divider"></div>
 
-                <i className="bi bi-mortarboard fs-1"></i>
+                {/* Honors and achievements */}
 
-                <Card.Title className="fw-bold mt-3">
-                  Bachelor of Science in Computer Science
-                </Card.Title>
+                {item.honors.length > 0 && (
 
-                <Card.Subtitle className="text-secondary mb-3">
-                  The Pennsylvania State University
-                </Card.Subtitle>
+                  <div className="education-honors">
 
-                <p className="mb-2">
-                  <i className="bi bi-geo-alt me-2"></i>
-                  Abington, PA
-                </p>
+                    <h4 className="education-subheading">
+                      <i
+                        className="bi bi-award"
+                        aria-hidden="true"
+                      ></i>
+                      Honors and Achievements
+                    </h4>
 
-                <p className="mb-2">
-                  <i className="bi bi-calendar me-2"></i>
-                  May 2024
-                </p>
+                    <ul className="education-honors-list">
 
-                <Badge bg="dark" className="mb-3">
-                  GPA: 3.6
-                </Badge>
+                      {item.honors.map((honor) => (
+                        <li key={honor}>{honor}</li>
+                      ))}
 
-                <h6 className="fw-bold">Honors and Achievements</h6>
+                    </ul>
 
-                <ul>
-                  <li>Academic Achievement Award Scholarship</li>
-                  <li>Dean's List</li>
-                </ul>
+                  </div>
 
-                <h6 className="fw-bold">Relevant Coursework</h6>
+                )}
 
-                <ul className="mb-0">
-                  <li>Software Engineering</li>
-                  <li>Artificial Intelligence</li>
-                  <li>Machine Learning</li>
-                  <li>Database Design</li>
-                  <li>Advanced Programming</li>
-                  <li>Object-Oriented Programming</li>
-                </ul>
+                {/* Relevant coursework */}
 
-              </Card.Body>
-            </Card>
-          </Col>
+                <div className="education-coursework">
+
+                  <h4 className="education-subheading">
+                    <i
+                      className="bi bi-journal-code"
+                      aria-hidden="true"
+                    ></i>
+                    Relevant Coursework
+                  </h4>
+
+                  <ul className="education-course-tags">
+
+                    {item.coursework.map((course) => (
+
+                      <li
+                        key={course}
+                        className="education-course-tag"
+                      >
+                        {course}
+                      </li>
+
+                    ))}
+
+                  </ul>
+
+                </div>
+
+              </article>
+
+            </Col>
+
+          ))}
 
         </Row>
+
+        {/* Navigate to Experience section */}
+
+        <SectionNavigator
+          target="#experience"
+          label="NEXT / EXPERIENCE"
+        />
+
       </Container>
+
     </section>
   )
 }

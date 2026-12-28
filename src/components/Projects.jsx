@@ -1,13 +1,13 @@
-import { useState } from 'react'
+
+import { useEffect, useRef, useState } from 'react'
 import {
   Container,
   Row,
   Col,
-  Card,
-  Badge,
   Button,
   Modal
 } from 'react-bootstrap'
+import SectionNavigator from './SectionNavigator'
 
 const projects = [
   {
@@ -102,141 +102,416 @@ const projects = [
 ]
 
 function Projects() {
+  const sectionRef = useRef(null)
+
+  const [isVisible, setIsVisible] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
 
   const handleClose = () => {
     setSelectedProject(null)
   }
 
-  return (
-    <section id="projects" className="bg-light py-5">
-      <Container className="py-4">
+  // Reveal the section when it enters the viewport
+  useEffect(() => {
+    const section = sectionRef.current
 
-        <h2 className="fw-bold mb-4">Projects</h2>
+    if (!section) return
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      setIsVisible(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true)
+          observer.unobserve(section)
+        }
+      },
+      {
+        threshold: 0.1
+      }
+    )
+
+    observer.observe(section)
+
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <section
+      id="projects"
+      ref={sectionRef}
+      className={`projects-section ${
+        isVisible ? 'projects-visible' : ''
+      }`}
+    >
+
+      {/* Decorative section background */}
+
+      <div
+        className="projects-background"
+        aria-hidden="true"
+      ></div>
+
+      <Container className="projects-container">
+
+        {/* Section heading */}
+
+        <div className="projects-heading">
+
+          <div className="projects-section-label">
+            <span className="projects-label-line"></span>
+            05 / PROJECTS
+          </div>
+
+          <h2 className="projects-title">
+            Projects
+            <span className="projects-title-dot">.</span>
+          </h2>
+
+        </div>
+
+        {/* Project cards */}
 
         <Row className="g-4">
 
-          {projects.map((project) => (
+          {projects.map((project, index) => (
+
             <Col key={project.id} md={6} lg={4}>
 
-              <Card className="h-100 shadow-sm">
-                <Card.Body className="p-4 d-flex flex-column">
+              <article
+                className="project-card"
+                style={{
+                  '--card-delay': `${0.15 + index * 0.15}s`
+                }}
+              >
 
-                  <i className={`bi ${project.icon} fs-1 mb-3`}></i>
+                {/* Blueprint project header */}
 
-                  <Card.Title className="fw-bold">
-                    {project.title}
-                  </Card.Title>
+                <div className="project-blueprint">
 
-                  <Card.Subtitle className="text-secondary mb-3">
-                    {project.category}
-                  </Card.Subtitle>
+                  <div
+                    className="project-blueprint-grid"
+                    aria-hidden="true"
+                  ></div>
 
-                  <p className="fw-semibold mb-1">
-                    {project.role}
-                  </p>
+                  <span className="project-number">
+                    PROJECT / {String(project.id).padStart(2, '0')}
+                  </span>
 
-                  <p className="small text-secondary">
-                    {project.date}
-                  </p>
+                  <span
+                    className="project-marker project-marker-top"
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
 
-                  <Card.Text>
-                    {project.description}
-                  </Card.Text>
+                  <span
+                    className="project-marker project-marker-bottom"
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
 
-                  <div className="d-flex flex-wrap gap-2 mb-4">
-                    {project.technologies.map((technology) => (
-                      <Badge key={technology} bg="secondary">
-                        {technology}
-                      </Badge>
-                    ))}
+                  <div
+                    className="project-orbit"
+                    aria-hidden="true"
+                  ></div>
+
+                  <div
+                    className="project-orbit-inner"
+                    aria-hidden="true"
+                  ></div>
+
+                  <div className="project-icon">
+
+                    <i
+                      className={`bi ${project.icon}`}
+                      aria-hidden="true"
+                    ></i>
+
                   </div>
 
-                  <div className="mt-auto d-flex flex-wrap gap-2">
+                  <span
+                    className="project-system-label"
+                    aria-hidden="true"
+                  >
+                    {String(project.id).padStart(2, '0')} / SYSTEM
+                  </span>
+
+                </div>
+
+                {/* Project content */}
+
+                <div className="project-content">
+
+                  <h3 className="project-title">
+                    {project.title}
+                  </h3>
+
+                  <p className="project-category">
+                    {project.category}
+                  </p>
+
+                  <div className="project-divider"></div>
+
+                  {/* Role and date */}
+
+                  <div className="project-metadata">
+
+                    <div className="project-role">
+
+                      <i
+                        className="bi bi-person-workspace"
+                        aria-hidden="true"
+                      ></i>
+
+                      <span>{project.role}</span>
+
+                    </div>
+
+                    <div className="project-date">
+
+                      <i
+                        className="bi bi-calendar"
+                        aria-hidden="true"
+                      ></i>
+
+                      <span>{project.date}</span>
+
+                    </div>
+
+                  </div>
+
+                  {/* Description */}
+
+                  <p className="project-description">
+                    {project.description}
+                  </p>
+
+                  {/* Technologies */}
+
+                  <div className="project-technologies">
+
+                    {project.technologies.map((technology) => (
+
+                      <span
+                        key={technology}
+                        className="project-tech-tag"
+                      >
+                        {technology}
+                      </span>
+
+                    ))}
+
+                  </div>
+
+                  {/* Project actions */}
+
+                  <div className="project-actions">
 
                     <Button
                       variant="dark"
+                      className="project-button project-button-primary"
                       onClick={() => setSelectedProject(project)}
                     >
+
                       View Details
+
+                      <i
+                        className="bi bi-arrow-up-right"
+                        aria-hidden="true"
+                      ></i>
+
                     </Button>
 
                     {project.liveDemo && (
+
                       <Button
                         variant="outline-dark"
+                        className="project-button project-button-secondary"
                         href={project.liveDemo}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <i className="bi bi-box-arrow-up-right me-2"></i>
+
+                        <i
+                          className="bi bi-box-arrow-up-right"
+                          aria-hidden="true"
+                        ></i>
+
                         Live Demo
+
                       </Button>
+
                     )}
 
                   </div>
 
-                </Card.Body>
-              </Card>
+                </div>
+
+              </article>
 
             </Col>
+
           ))}
 
         </Row>
 
+        {/* Navigate to Skills section */}
+
+        <SectionNavigator
+          target="#skills"
+          label="NEXT / SKILLS"
+        />
+
         {/* Project Details Modal */}
+
         <Modal
           show={selectedProject !== null}
           onHide={handleClose}
           size="lg"
           centered
+          scrollable
+          className="project-details-modal"
+          aria-labelledby="project-modal-title"
         >
 
           {selectedProject && (
+
             <>
+
               <Modal.Header closeButton>
-                <Modal.Title>
-                  {selectedProject.title}
-                </Modal.Title>
+
+                <div className="project-modal-heading">
+
+                  <div className="project-modal-icon">
+
+                    <i
+                      className={`bi ${selectedProject.icon}`}
+                      aria-hidden="true"
+                    ></i>
+
+                  </div>
+
+                  <div>
+
+                    <div className="project-modal-label">
+                      PROJECT / {String(selectedProject.id).padStart(2, '0')}
+                    </div>
+
+                    <Modal.Title id="project-modal-title">
+                      {selectedProject.title}
+                    </Modal.Title>
+
+                  </div>
+
+                </div>
+
               </Modal.Header>
 
               <Modal.Body>
 
-                <h6 className="text-secondary">
+                <p className="project-modal-category">
                   {selectedProject.category}
-                </h6>
-
-                <p className="fw-semibold mb-1">
-                  {selectedProject.role}
                 </p>
 
-                <p className="text-secondary">
-                  {selectedProject.date}
+                <div className="project-modal-metadata">
+
+                  <div className="project-role">
+
+                    <i
+                      className="bi bi-person-workspace"
+                      aria-hidden="true"
+                    ></i>
+
+                    <span>{selectedProject.role}</span>
+
+                  </div>
+
+                  <div className="project-date">
+
+                    <i
+                      className="bi bi-calendar"
+                      aria-hidden="true"
+                    ></i>
+
+                    <span>{selectedProject.date}</span>
+
+                  </div>
+
+                </div>
+
+                <p className="project-modal-description">
+                  {selectedProject.description}
                 </p>
 
-                <p>{selectedProject.description}</p>
+                <div className="project-divider"></div>
 
-                <h5 className="fw-bold mt-4">
+                {/* Key contributions */}
+
+                <h3 className="project-modal-subheading">
+
+                  <i
+                    className="bi bi-code-slash"
+                    aria-hidden="true"
+                  ></i>
+
                   Key Contributions
-                </h5>
 
-                <ul>
-                  {selectedProject.details.map((detail, index) => (
-                    <li key={index} className="mb-2">
-                      {detail}
+                </h3>
+
+                <ul className="project-modal-contributions">
+
+                  {selectedProject.details.map((detail) => (
+
+                    <li key={detail}>
+
+                      <i
+                        className="bi bi-chevron-right"
+                        aria-hidden="true"
+                      ></i>
+
+                      <span>{detail}</span>
+
                     </li>
+
                   ))}
+
                 </ul>
 
-                <h5 className="fw-bold mt-4">
-                  Technologies & Skills
-                </h5>
+                {/* Technologies and skills */}
 
-                <div className="d-flex flex-wrap gap-2">
+                <h3 className="project-modal-subheading">
+
+                  <i
+                    className="bi bi-layers"
+                    aria-hidden="true"
+                  ></i>
+
+                  Technologies & Skills
+
+                </h3>
+
+                <div className="project-technologies">
+
                   {selectedProject.technologies.map((technology) => (
-                    <Badge key={technology} bg="secondary">
+
+                    <span
+                      key={technology}
+                      className="project-tech-tag"
+                    >
                       {technology}
-                    </Badge>
+                    </span>
+
                   ))}
+
                 </div>
 
               </Modal.Body>
@@ -244,27 +519,44 @@ function Projects() {
               <Modal.Footer>
 
                 {selectedProject.liveDemo && (
+
                   <Button
                     variant="outline-dark"
+                    className="project-button project-button-secondary"
                     href={selectedProject.liveDemo}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
+
+                    <i
+                      className="bi bi-box-arrow-up-right"
+                      aria-hidden="true"
+                    ></i>
+
                     Live Demo
+
                   </Button>
+
                 )}
 
-                <Button variant="dark" onClick={handleClose}>
+                <Button
+                  variant="dark"
+                  className="project-button project-button-primary"
+                  onClick={handleClose}
+                >
                   Close
                 </Button>
 
               </Modal.Footer>
+
             </>
+
           )}
 
         </Modal>
 
       </Container>
+
     </section>
   )
 }
